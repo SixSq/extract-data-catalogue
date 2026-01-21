@@ -58,7 +58,7 @@ class DataProducer:
     def produce(self, content: Union[str, bytes, None], object_path,
                 content_type='text/plain', name=None, description=None,
                 tags: Optional[list] = None, md5sum: Optional[str] = None, extra_infra_service_id: Optional[str] = None,
-                headers: Optional[dict] = None):
+                extra_attributes: Optional[dict] = None):
         """
         Produce a new object in the data catalogue
         """
@@ -71,7 +71,7 @@ class DataProducer:
             .replace(microsecond=0).isoformat().replace('+00:00', 'Z')
 
         # Create new Data record
-        record_id: str = self.create_data_record(object_id, name, description, content_type, ts, tags, extra_infra_service_id, headers)
+        record_id: str = self.create_data_record(object_id, name, description, content_type, ts, tags, extra_infra_service_id, extra_attributes)
         pprint(f"Created data record: {record_id}")
 
         event_id: str = self.create_event(record_id, content_type, tags)
@@ -106,7 +106,7 @@ class DataProducer:
 
     def create_data_record(self, object_id: str, name: str, description: str, content_type: str, ts: str,
                            tags: Optional[list] = None, infrastructure_service_bis: Optional[str] = None,
-                           headers: Optional[dict] = None):
+                           extra_attributes: Optional[dict] = None):
         """
         Create a new data record in the data catalogue
         """
@@ -125,8 +125,10 @@ class DataProducer:
             record_data.update({'description': description})
         if tags:
             record_data.update({'tags': tags})
-        if headers:
-            record_data.update(headers)
+        if extra_attributes:
+            # Prefix each attribute key with "extract:"
+            prefixed_attributes = {f"extract:{key}": value for key, value in extra_attributes.items()}
+            record_data.update(prefixed_attributes)
         record_id = self.record_client.create(record_data, self.infra_service_id)
         return record_id
 
