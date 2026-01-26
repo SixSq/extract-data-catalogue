@@ -150,10 +150,7 @@ class DataPipeline:
                 name=dataset_name,
                 description=dataset_description,
                 filter_expr=dataset_filter,
-                extra_metadata={
-                    'ObsID': obs_id,
-                    'file_count': len(local_data_paths)
-                }
+                tags=[f'obsid:{obs_id}', 'raw-data']
             )
         
         return {
@@ -268,7 +265,7 @@ class DataPipeline:
                       name: str,
                       description: str,
                       filter_expr: str,
-                      extra_metadata: Optional[Dict[str, Any]] = None) -> str:
+                      tags: Optional[List[str]] = None) -> str:
         """
         Create a new dataset to group related data records using a filter.
         
@@ -277,7 +274,7 @@ class DataPipeline:
             description: Dataset description
             filter_expr: Filter expression to automatically include matching data records
                         (e.g., 'extract:ObsID="20260123-SUNOBS" and extract:RunID="123"')
-            extra_metadata: Additional metadata for the dataset
+            tags: Optional list of tags to categorize the dataset (e.g., ['obsid:20260123-SUNOBS'])
             
         Returns:
             Dataset ID
@@ -289,8 +286,9 @@ class DataPipeline:
             'data-record-filter': filter_expr
         }
         
-        # Note: Datasets only support standard fields, not custom extract: metadata
-        # Custom metadata should only be added to data-records, not datasets
+        # Add tags if provided
+        if tags:
+            dataset_data['tags'] = tags
         
         # Create dataset using Nuvla API
         dataset = self.nuvla.add('data-set', dataset_data)
@@ -339,10 +337,7 @@ class DataPipeline:
                 name=dataset_name,
                 description=dataset_description,
                 filter_expr=dataset_filter,
-                extra_metadata={
-                    'pipeline_steps': len(processing_steps),
-                    'step_names': ','.join(step_names)
-                }
+                tags=[f'obsid:{obs_id}', f'runid:{run_id}', 'pipeline-run']
             )
         
         record_ids = []
