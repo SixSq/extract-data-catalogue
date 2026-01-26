@@ -289,11 +289,8 @@ class DataPipeline:
             'data-record-filter': filter_expr
         }
         
-        if extra_metadata:
-            for key, value in extra_metadata.items():
-                if not key.startswith('extract:'):
-                    key = f'extract:{key}'
-                dataset_data[key] = value
+        # Note: Datasets only support standard fields, not custom extract: metadata
+        # Custom metadata should only be added to data-records, not datasets
         
         # Create dataset using Nuvla API
         dataset = self.nuvla.add('data-set', dataset_data)
