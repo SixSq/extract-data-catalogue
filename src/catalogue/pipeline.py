@@ -349,6 +349,7 @@ class DataPipeline:
             )
         
         record_ids = []
+        # Start with 'raw' status - first step will read raw ingested data
         current_status = 'raw'
         
         for i, (step_func, step_name) in enumerate(zip(processing_steps, step_names)):
@@ -357,8 +358,10 @@ class DataPipeline:
             print(f"{'='*60}")
             
             # Query for ALL input data from previous step
+            # First step (i=0): reads raw data from ingest_data (no RunID filter)
+            # Subsequent steps: reads outputs from previous step (with RunID filter)
             filter_expr = f"extract:ObsID=={obs_id} and extract:status=={current_status}"
-            if i > 0:  # After first step, also filter by RunID
+            if i > 0:  # After first step, also filter by RunID to get this run's data
                 filter_expr += f" and extract:RunID=={run_id}"
             
             print(f"Querying catalog: {filter_expr}")
